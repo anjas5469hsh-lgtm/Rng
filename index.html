@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Lottery - Overlay Mode</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: #000;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .overlay-container {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            width: 320px;
+            background: rgba(0, 20, 30, 0.95);
+            border: 2px solid #00ff88;
+            border-radius: 12px;
+            padding: 15px;
+            z-index: 10000;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.4);
+        }
+        
+        .overlay-header {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+        }
+        
+        .overlay-title {
+            color: #00ff88;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .overlay-subtitle {
+            color: #88ffcc;
+            font-size: 11px;
+        }
+        
+        .input-section {
+            margin-bottom: 12px;
+        }
+        
+        .input-label {
+            display: block;
+            color: #00ff88;
+            font-size: 13px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+        
+        .input-hint {
+            font-size: 11px;
+            color: #88ffcc;
+            margin-top: 4px;
+            text-align: center;
+        }
+        
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+        }
+        
+        .btn-predict:hover {
+            background: linear-gradient(45deg, #00d4aa, #a8e063);
+            transform: translateY(-2px);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+        
+        .btn-reset:hover {
+            background: linear-gradient(45deg, #ff4b7a, #ff5a3c);
+            transform: translateY(-2px);
+        }
+        
+        .prediction-result {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            transition: all 0.5s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .prediction-small {
+            background: linear-gradient(45deg, #2193b0, #6dd5ed);
+            color: white;
+            animation: pulseBlue 1s infinite;
+            box-shadow: 0 0 20px rgba(33, 147, 176, 0.5);
+        }
+        
+        .prediction-big {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            animation: pulseRed 1s infinite;
+            box-shadow: 0 0 20px rgba(255, 65, 108, 0.5);
+        }
+        
+        @keyframes pulseRed {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+        
+        @keyframes pulseBlue {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+        
+        .confidence-section {
+            margin: 15px 0;
+        }
+        
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            color: #88ffcc;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        .confidence-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00ffff);
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+        
+        .analysis-box {
+            background: rgba(0, 40, 60, 0.6);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 12px;
+            border: 1px solid rgba(0, 200, 255, 0.2);
+        }
+        
+        .analysis-title {
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .drag-handle {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            color: #00ff88;
+            cursor: move;
+            font-size: 20px;
+            opacity: 0.6;
+        }
+        
+        .drag-handle:hover {
+            opacity: 1;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 20px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+        
+        .toggle-btn {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: #00ff88;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 9999;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100vh;
+            border: none;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .status-text {
+            font-size: 10px;
+            color: #888;
+            text-align: center;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Overlay Prediksi -->
+    <div class="overlay-container" id="predictionOverlay">
+        <div class="drag-handle">≡</div>
+        <button class="close-btn" id="closeBtn">×</button>
+        
+        <div class="overlay-header">
+            <div class="overlay-title">🎯 PREDIKSI RNG + FFT</div>
+            <div class="overlay-subtitle">8 Angka Awal + Angka Baru</div>
+        </div>
+        
+        <div class="input-section">
+            <label class="input-label">📊 8 ANGKA AWAL</label>
+            <input type="text" id="initialNumbers" class="input-field" 
+                   placeholder="contoh: 18554734" maxlength="8">
+            <div class="input-hint">Dari lama ke baru</div>
+        </div>
+        
+        <div class="input-section">
+            <label class="input-label">🎯 ANGKA BARU KELUAR</label>
+            <input type="text" id="newNumber" class="input-field" 
+                   placeholder="0-9" maxlength="1">
+            <div class="input-hint">Update setiap putaran</div>
+        </div>
+        
+        <div class="button-row">
+            <button class="btn btn-predict" id="predictBtn">🚀 PREDIKSI</button>
+            <button class="btn btn-reset" id="resetBtn">🔄 RESET</button>
+        </div>
+        
+        <div id="predictionDisplay" class="prediction-result">
+            ?
+        </div>
+        
+        <div class="confidence-section">
+            <div class="confidence-label">
+                <span>Kepercayaan Prediksi:</span>
+                <span id="confidenceValue">0%</span>
+            </div>
+            <div class="confidence-bar">
+                <div id="confidenceFill" class="confidence-fill" style="width: 0%"></div>
+            </div>
+        </div>
+        
+        <div class="analysis-box">
+            <div class="analysis-title">📈 Analisis Pola:</div>
+            <div id="patternAnalysis">Belum ada data yang cukup untuk analisis pola.</div>
+        </div>
+        
+        <div class="status-text" id="statusText">Data tersimpan otomatis</div>
+    </div>
+    
+    <!-- Tombol Toggle -->
+    <div class="toggle-btn" id="toggleBtn">
+        P
+    </div>
+    
+    <!-- Iframe Lottery (Fullscreen) -->
+    <iframe src="https://55lottery.com" title="Live Lottery"></iframe>
+
+    <script>
+        // ==================== CLASS PREDICTOR (SAMA PERSIS DENGAN AWAL) ====================
+        class HybridPredictor {
+            constructor() {
+                this.history = [];
+                this.predictions = [];
+                this.loadFromStorage();
+                this.updateDisplay();
+            }
+            
+            loadFromStorage() {
+                const saved = localStorage.getItem('lotteryPredictorData');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.history = data.history || [];
+                    this.predictions = data.predictions || [];
+                    
+                    // Auto-load last 8 numbers
+                    if (this.history.length >= 8) {
+                        const last8 = this.history.slice(-8).map(h => h.number).join('');
+                        document.getElementById('initialNumbers').value = last8;
+                    }
+                }
+            }
+            
+            saveToStorage() {
+                const data = {
+                    history: this.history,
+                    predictions: this.predictions,
+                    timestamp: new Date().toISOString()
+                };
+                localStorage.setItem('lotteryPredictorData', JSON.stringify(data));
+            }
+            
+            // RNG-based prediction (SAMA dengan awal)
+            predictWithRNG(numbers) {
+                if (numbers.length < 8) return null;
+                
+                const seed = numbers.reduce((a, b) => a + b, 0);
+                let mt = new Array(624);
+                mt[0] = seed;
+                
+                for (let i = 1; i < 624; i++) {
+                    mt[i] = (1812433253 * (mt[i-1] ^ (mt[i-1] >>> 30)) + i) >>> 0;
+                }
+                
+                let index = 0;
+                if (index >= 624) {
+                    for (let i = 0; i < 624; i++) {
+                        let y = (mt[i] & 0x80000000) + (mt[(i+1)%624] & 0x7fffffff);
+                        mt[i] = mt[(i+397)%624] ^ (y >>> 1);
+                        if (y % 2 !== 0) mt[i] ^= 2567483615;
+                    }
+                    index = 0;
+                }
+                
+                let y = mt[index++];
+                y ^= (y >>> 11);
+                y ^= (y << 7) & 2636928640;
+                y ^= (y << 15) & 4022730752;
+                y ^= (y >>> 18);
+                
+                const predictedNumber = Math.abs(y) % 10;
+                return predictedNumber;
+            }
+            
+            // FFT-based prediction (SAMA dengan awal)
+            predictWithFFT(numbers) {
+                if (numbers.length < 8) return null;
+                
+                const complexNumbers = numbers.map(n => ({real: n, imag: 0}));
+                const fftResult = this.simpleFFT(complexNumbers);
+                
+                let maxMagnitude = 0;
+                let dominantFreq = 0;
+                
+                for (let i = 0; i < fftResult.length; i++) {
+                    const magnitude = Math.sqrt(
+                        fftResult[i].real ** 2 + fftResult[i].imag ** 2
+                    );
+                    if (magnitude > maxMagnitude && i > 0) {
+                        maxMagnitude = magnitude;
+                        dominantFreq = i;
+                    }
+                }
+                
+                const lastNumber = numbers[numbers.length - 1];
+                const prediction = (lastNumber + dominantFreq) % 10;
+                
+                return prediction;
+            }
+            
+            // Simplified FFT implementation (SAMA dengan awal)
+            simpleFFT(input) {
+                const n = input.length;
+                if (n <= 1) return input;
+                
+                const even = [];
+                const odd = [];
+                for (let i = 0; i < n; i++) {
+                    if (i % 2 === 0) even.push(input[i]);
+                    else odd.push(input[i]);
+                }
+                
+                const evenTransformed = this.simpleFFT(even);
+                const oddTransformed = this.simpleFFT(odd);
+                
+                const output = new Array(n);
+                const angle = 2 * Math.PI / n;
+                
+                for (let k = 0; k < n/2; k++) {
+                    const exp = {
+                        real: Math.cos(angle * k),
+                        imag: -Math.sin(angle * k)
+                    };
+                    
+                    const t = {
+                        real: exp.real * oddTransformed[k].real - exp.imag * oddTransformed[k].imag,
+                        imag: exp.real * oddTransformed[k].imag + exp.imag * oddTransformed[k].real
+                    };
+                    
+                    output[k] = {
+                        real: evenTransformed[k].real + t.real,
+                        imag: evenTransformed[k].imag + t.imag
+                    };
+                    
+                    output[k + n/2] = {
+                        real: evenTransformed[k].real - t.real,
+                        imag: evenTransformed[k].imag - t.imag
+                    };
+                }
+                
+                return output;
+            }
+            
+            // Hybrid prediction combining RNG and FFT (SAMA dengan awal)
+            predict(numbers) {
+                if (numbers.length < 8) {
+                    return {
+                        prediction: null,
+                        confidence: 0,
+                        method: 'none',
+                        analysis: 'Data tidak cukup (minimal 8 angka)'
+                    };
+                }
+                
+                const rngPrediction = this.predictWithRNG(numbers);
+                const fftPrediction = this.predictWithFFT(numbers);
+                
+                let finalPrediction;
+                let confidence;
+                let method;
+                
+                if (rngPrediction === fftPrediction) {
+                    finalPrediction = rngPrediction;
+                    confidence = 85;
+                    method = 'RNG+FFT Convergent';
+                } else {
+                    const recentAccuracy = this.calculateRecentAccuracy();
+                    const rngWeight = recentAccuracy.rng || 0.5;
+                    const fftWeight = recentAccuracy.fft || 0.5;
+                    
+                    finalPrediction = (rngPrediction * rngWeight + fftPrediction * fftWeight) / (rngWeight + fftWeight);
+                    finalPrediction = Math.round(finalPrediction) % 10;
+                    confidence = Math.min(75, Math.max(rngWeight, fftWeight) * 100);
+                    method = 'Hybrid Weighted';
+                }
+                
+                const isBig = finalPrediction >= 5;
+                const category = isBig ? 'BESAR (5-9)' : 'KECIL (0-4)';
+                
+                const analysis = this.analyzePattern(numbers, finalPrediction);
+                
+                return {
+                    number: finalPrediction,
+                    category: category,
+                    confidence: Math.round(confidence),
+                    method: method,
+                    analysis: analysis,
+                    isBig: isBig,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+            }
+            
+            analyzePattern(numbers, prediction) {
+                if (numbers.length < 8) return "Data tidak cukup untuk analisis pola";
+                
+                const recent = numbers.slice(-8);
+                const bigCount = recent.filter(n => n >= 5).length;
+                const smallCount = recent.filter(n => n < 5).length;
+                
+                const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+                const variance = recent.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / recent.length;
+                
+                let analysis = `8 angka terakhir: ${bigCount} besar, ${smallCount} kecil. `;
+                analysis += `Rata-rata: ${avg.toFixed(2)}. `;
+                
+                if (variance < 5) {
+                    analysis += "Pola cenderung stabil. ";
+                } else if (variance > 8) {
+                    analysis += "Pola sangat fluktuatif. ";
+                }
+                
+                if (bigCount > smallCount) {
+                    analysis += "Kecenderungan: BESAR. ";
+                } else if (smallCount > bigCount) {
+                    analysis += "Kecenderungan: KECIL. ";
+                } else {
+                    analysis += "Pola seimbang. ";
+                }
+                
+                return analysis;
+            }
+            
+            calculateRecentAccuracy() {
+                if (this.predictions.length < 5) return {rng: 0.5, fft: 0.5};
+                
+                const recent = this.predictions.slice(-10);
+                let rngCorrect = 0;
+                let fftCorrect = 0;
+                let total = 0;
+                
+                recent.forEach(pred => {
+                    if (pred.actual !== undefined) {
+                        total++;
+                        if (pred.method.includes('RNG')) rngCorrect++;
+                        if (pred.method.includes('FFT')) fftCorrect++;
+                    }
+                });
+                
+                return {
+                    rng: total > 0 ? rngCorrect / total : 0.5,
+                    fft: total > 0 ? fftCorrect / total : 0.5
+                };
+            }
+            
+            addPrediction(prediction, actualNumber) {
+                const predEntry = {
+                    ...prediction,
+                    actual: actualNumber,
+                    correct: prediction.number === actualNumber,
+                    date: new Date().toLocaleString()
+                };
+                
+                this.predictions.push(predEntry);
+                
+                if (actualNumber !== undefined) {
+                    this.history.push({
+                        number: actualNumber,
+                        timestamp: new Date().toLocaleTimeString(),
+                        category: actualNumber >= 5 ? 'BESAR' : 'KECIL'
+                    });
+                }
+                
+                this.saveToStorage();
+                this.updateDisplay();
+            }
+            
+            updateDisplay() {
+                // Update status text
+                const statusText = document.getElementById('statusText');
+                if (this.history.length > 0) {
+                    const accuracy = this.calculateAccuracy();
+                    if (accuracy > 0) {
+                        statusText.innerHTML = `Akurasi: <span style="color:#00ff88">${accuracy}%</span> | ${this.history.length} data`;
+                    }
+                }
+            }
+            
+            calculateAccuracy() {
+                if (this.predictions.length < 3) return 0;
+                
+                const recent = this.predictions.slice(-20);
+                const correct = recent.filter(p => p.correct).length;
+                return Math.round((correct / recent.length) * 100);
+            }
+            
+            clearData() {
+                this.history = [];
+                this.predictions = [];
+                localStorage.removeItem('lotteryPredictorData');
+                this.updateDisplay();
+            }
+        }
+        
+        // ==================== INITIALIZATION ====================
+        const predictor = new HybridPredictor();
+        
+        // ==================== DRAGGABLE OVERLAY ====================
+        let isDragging = false;
+        let offsetX, offsetY;
+        const overlay = document.getElementById('predictionOverlay');
+        const dragHandle = overlay.querySelector('.drag-handle');
+        
+        dragHandle.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', stopDrag);
+        
+        function startDrag(e) {
+            isDragging = true;
+            const rect = overlay.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            overlay.style.cursor = 'grabbing';
+        }
+        
+        function drag(e) {
+            if (!isDragging) return;
+            
+            let x = e.clientX - offsetX;
+            let y = e.clientY - offsetY;
+            
+            // Boundary check
+            const maxX = window.innerWidth - overlay.offsetWidth;
+            const maxY = window.innerHeight - overlay.offsetHeight;
+            
+            x = Math.max(0, Math.min(x, maxX));
+            y = Math.max(0, Math.min(y, maxY));
+            
+            overlay.style.left = x + 'px';
+            overlay.style.top = y + 'px';
+            overlay.style.right = 'auto';
+        }
+        
+        function stopDrag() {
+            isDragging = false;
+            overlay.style.cursor = 'default';
+        }
+        
+        // ==================== EVENT HANDLERS ====================
+        // Toggle overlay
+        document.getElementById('toggleBtn').addEventListener('click', () => {
+            overlay.classList.toggle('hidden');
+        });
+        
+        // Close overlay
+        document.getElementById('closeBtn').addEventListener('click', () => {
+            overlay.classList.add('hidden');
+        });
+        
+        // Predict button
+        document.getElementById('predictBtn').addEventListener('click', () => {
+            const initialNumbers = document.getElementById('initialNumbers').value;
+            const newNumber = document.getElementById('newNumber').value;
+            
+            // Validate inputs
+            if (!initialNumbers.match(/^\d{8}$/)) {
+                alert('Masukkan tepat 8 angka untuk data awal!');
+                document.getElementById('initialNumbers').focus();
+                return;
+            }
+            
+            if (newNumber && !newNumber.match(/^\d{1}$/)) {
+                alert('Masukkan 1 angka 0-9 untuk angka baru!');
+                document.getElementById('newNumber').focus();
+                return;
+            }
+            
+            // Convert to array of numbers
+            const numbersArray = initialNumbers.split('').map(Number);
+            
+            // Add new number if provided
+            if (newNumber) {
+                numbersArray.push(Number(newNumber));
+                
+                // Keep only last 8 numbers
+                if (numbersArray.length > 8) {
+                    numbersArray.splice(0, numbersArray.length - 8);
+                }
+            }
+            
+            // Make prediction
+            const prediction = predictor.predict(numbersArray);
+            
+            // Update display
+            if (prediction.prediction !== null) {
+                const display = document.getElementById('predictionDisplay');
+                display.textContent = `PREDIKSI: ${prediction.category}`;
+                display.className = `prediction-result ${prediction.isBig ? 'prediction-big' : 'prediction-small'}`;
+                
+                document.getElementById('confidenceValue').textContent = `${prediction.confidence}%`;
+                document.getElementById('confidenceFill').style.width = `${prediction.confidence}%`;
+                
+                document.getElementById('patternAnalysis').textContent = prediction.analysis;
+                
+                // Add to history if new number was provided
+                if (newNumber) {
+                    predictor.addPrediction(prediction, Number(newNumber));
+                }
+                
+                // Update input with new sequence
+                document.getElementById('initialNumbers').value = numbersArray.join('');
+                document.getElementById('newNumber').value = '';
+                document.getElementById('newNumber').focus();
+            } else {
+                document.getElementById('predictionDisplay').textContent = 'DATA TIDAK CUKUP';
+                document.getElementById('predictionDisplay').className = 'prediction-result';
+            }
+        });
+        
+        // Reset button
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (confirm('Apakah Anda yakin ingin menghapus semua data?')) {
+                predictor.clearData();
+                document.getElementById('initialNumbers').value = '';
+                document.getElementById('newNumber').value = '';
+                document.getElementById('predictionDisplay').textContent = '?';
+                document.getElementById('predictionDisplay').className = 'prediction-result';
+                document.getElementById('confidenceValue').textContent = '0%';
+                document.getElementById('confidenceFill').style.width = '0%';
+                document.getElementById('patternAnalysis').textContent = 'Belum ada data yang cukup untuk analisis pola.';
+                document.getElementById('statusText').textContent = 'Data telah direset';
+            }
+        });
+        
+        // Input validation
+        document.getElementById('initialNumbers').addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
+        });
+        
+        document.getElementById('newNumber').addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 1);
+        });
+        
+        // Enter key support
+        document.getElementById('newNumber').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('predictBtn').click();
+            }
+        });
+        
+        // Auto-focus
+        document.getElementById('initialNumbers').addEventListener('keyup', (e) => {
+            if (e.target.value.length === 8) {
+                document.getElementById('newNumber').focus();
+            }
+        });
+        
+        // Initial position
+        overlay.style.position = 'fixed';
+        overlay.style.left = '10px';
+        overlay.style.top = '10px';
+        
+        // Initial load
+        window.addEventListener('load', () => {
+            if (predictor.history.length > 0) {
+                const accuracy = predictor.calculateAccuracy();
+                if (accuracy > 0) {
+                    document.getElementById('statusText').innerHTML = 
+                        `Akurasi: <span style="color:#00ff88">${accuracy}%</span> | ${predictor.history.length} data`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
